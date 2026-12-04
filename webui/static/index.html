@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document voice agent · on behalf of the signed-in user</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:,">
+  <script src="/static/vendor/msal-browser.min.js"></script>
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="intro">
+      <h1>Document voice agent</h1>
+      <p>One agent, two people. Sign a different user in on each side and ask both the same question: every answer is limited to the documents that person may read.</p>
+      <p class="legend">The sample questions are grouped by the folder that holds the answer. Only users who may read that folder get an answer; everyone else is told it may be restricted.</p>
+      <label class="headphones">
+        <input id="headphones" type="checkbox"> I am wearing headphones
+        <span>(lets you interrupt the agent while it talks; without them the microphone pauses while the agent speaks)</span>
+      </label>
+    </div>
+    <form id="askall" class="askall" autocomplete="off">
+      <label for="askall-input">Ask every signed-in user the same question (answers appear as text)</label>
+      <div class="row">
+        <input id="askall-input" type="text" placeholder="For example: What is the pay band for senior engineers?">
+        <button type="submit" class="primary">Ask both</button>
+      </div>
+      <div id="chips" class="chips"></div>
+    </form>
+  </header>
+
+  <div id="banner" class="banner" role="status" hidden></div>
+
+  <main class="panels">
+    <section class="panel" id="panel-1"></section>
+    <section class="panel" id="panel-2"></section>
+  </main>
+
+  <footer>
+    The agent and the document server never use their own access: each request carries the signed-in user's token and Azure checks it against that user's permissions.
+  </footer>
+
+  <template id="panel-template">
+    <div class="panel-head">
+      <div class="slot-label"></div>
+      <form class="signin">
+        <input class="hint" type="email" placeholder="user@yourcompany.com" aria-label="Email of the user to sign in" autocomplete="off">
+        <button type="submit" class="primary btn-signin">Sign in</button>
+      </form>
+      <div class="identity" hidden>
+        <div class="avatar" aria-hidden="true"></div>
+        <div class="who"><strong class="name"></strong><span class="upn"></span></div>
+        <button type="button" class="link btn-signout">Sign out</button>
+      </div>
+    </div>
+    <div class="notice" role="alert" hidden></div>
+    <div class="access" hidden>
+      <div class="access-title">Documents this user can read
+        <button type="button" class="link btn-refresh" title="Check again">refresh</button>
+      </div>
+      <div class="access-body"></div>
+    </div>
+    <div class="log" aria-live="polite"></div>
+    <div class="status"><span class="dot off"></span><span class="status-text">Signed out</span></div>
+    <form class="composer">
+      <input class="msg" type="text" placeholder="Ask about a document…" autocomplete="off" disabled>
+      <button type="submit" class="primary btn-send" disabled>Send</button>
+      <button type="button" class="btn-mic" disabled>🎤 Talk</button>
+      <button type="button" class="btn-stop" hidden>Stop</button>
+    </form>
+  </template>
+</body>
+</html>

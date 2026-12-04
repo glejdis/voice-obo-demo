@@ -1,0 +1,52 @@
+---
+config:
+  theme: base
+  fontFamily: "Arial, Helvetica, sans-serif"
+  themeVariables:
+    fontSize: 15px
+    actorBkg: "#e9f6fb"
+    actorBorder: "#0f6cbd"
+    actorTextColor: "#1b1b1b"
+    signalColor: "#333333"
+    signalTextColor: "#1b1b1b"
+    noteBkgColor: "#fffbe6"
+    noteBorderColor: "#c9b458"
+    noteTextColor: "#1b1b1b"
+    sequenceNumberColor: "#ffffff"
+  sequence:
+    useMaxWidth: false
+    mirrorActors: false
+    width: 130
+    actorMargin: 16
+    messageMargin: 36
+    noteMargin: 10
+    boxMargin: 10
+    wrap: false
+---
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser<br/>MSAL.js
+    participant E as Entra ID
+    participant R as Relay<br/>App Service
+    participant F as Foundry<br/>voice agent
+    participant M as MCP server<br/>Container Apps
+
+    rect rgb(238, 244, 255)
+    Note over U,E: Sign in, once per user and panel
+    U->>B: Sign in
+    B->>E: Auth code flow<br/>+ PKCE
+    E-->>B: Token A (Foundry)<br/>token B (documents)
+    end
+
+    rect rgb(243, 238, 255)
+    Note over B,M: Start a voice session
+    B->>R: WebSocket /ws,<br/>start with A and B
+    R->>F: Open voice WebSocket<br/>Bearer A
+    R->>F: session.update:<br/>MCP tool, authorization = B
+    F->>M: tools/list<br/>Bearer B
+    M->>M: Validate B<br/>(signature, tenant,<br/>audience, scope)
+    M-->>F: whoami, list_documents,<br/>search_documents,<br/>read_document
+    F-->>R: mcp_list_tools.completed
+    R-->>B: ready
+    end

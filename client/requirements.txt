@@ -1,0 +1,5 @@
+msal
+PyJWT
+websockets
+# live microphone / speaker mode only (not needed for --text or --wav)
+sounddevice

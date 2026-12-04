@@ -1,0 +1,23 @@
+# Local state, azd environments and anything that can hold credentials: never commit
+.state.json
+scripts/config.local.ps1
+.azure/
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Build output (created by the deploy scripts)
+.build/
+.build-web/
+*.zip
+
+# Generated audio
+*.wav

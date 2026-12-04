@@ -1,0 +1,58 @@
+---
+config:
+  theme: base
+  fontFamily: "Arial, Helvetica, sans-serif"
+  htmlLabels: false
+  themeCSS: |
+    .edgeLabel text, .edgeLabel tspan { paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round; }
+  flowchart:
+    useMaxWidth: false
+    htmlLabels: false
+    curve: basis
+    nodeSpacing: 50
+    rankSpacing: 60
+    wrappingWidth: 400
+  themeVariables:
+    fontSize: 16px
+    lineColor: "#444444"
+    textColor: "#1b1b1b"
+---
+flowchart TB
+    browser(["`**Browser**
+public internet`"])
+
+    web["`**Web app**
+West Europe, App Service plan B1
+public, HTTPS only, WebSockets on`"]
+
+    foundry["`**Foundry project**
+Sweden Central
+voice agent docs-voice-agent`"]
+
+    subgraph vnet["Virtual network vnet-voice-obo, Sweden Central"]
+        aca["`**Container App** ca-docs-mcp
+subnet snet-aca
+public endpoint, every call needs token B`"]
+        pe["`**Private endpoint** for blob
+subnet snet-pe, private DNS zone
+privatelink.blob.core.windows.net`"]
+    end
+
+    storage[("`**Storage account**
+Sweden Central
+no public network access, no shared keys`")]
+
+    browser -->|"HTTPS and WebSocket"| web
+    web -->|"voice WebSocket"| foundry
+    foundry -->|"MCP over HTTPS"| aca
+    aca -->|"blob requests with token C"| pe
+    pe -->|"private link"| storage
+
+    classDef client fill:#eef4ff,stroke:#4f6bed,color:#1b1b1b
+    classDef public fill:#fff4e0,stroke:#d98200,color:#1b1b1b
+    classDef private fill:#e8f6ec,stroke:#2e8b57,color:#1b1b1b
+    classDef ai fill:#f3eeff,stroke:#7a4fd6,color:#1b1b1b
+    class browser client
+    class web,aca public
+    class foundry ai
+    class pe,storage private

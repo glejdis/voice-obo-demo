@@ -1,0 +1,53 @@
+---
+config:
+  theme: base
+  fontFamily: "Arial, Helvetica, sans-serif"
+  themeVariables:
+    fontSize: 15px
+    actorBkg: "#e9f6fb"
+    actorBorder: "#0f6cbd"
+    actorTextColor: "#1b1b1b"
+    signalColor: "#333333"
+    signalTextColor: "#1b1b1b"
+    noteBkgColor: "#fffbe6"
+    noteBorderColor: "#c9b458"
+    noteTextColor: "#1b1b1b"
+    sequenceNumberColor: "#ffffff"
+  sequence:
+    useMaxWidth: false
+    mirrorActors: false
+    width: 130
+    actorMargin: 16
+    messageMargin: 36
+    noteMargin: 10
+    boxMargin: 10
+    wrap: false
+---
+sequenceDiagram
+    autonumber
+    participant B as Browser<br/>MSAL.js
+    participant R as Relay<br/>App Service
+    participant F as Foundry<br/>voice agent
+    participant M as MCP server<br/>Container Apps
+    participant E as Entra ID
+    participant S as Blob Storage<br/>private endpoint
+
+    Note over B,S: The user speaks or types. Same path for every user.
+    B->>R: Audio or text
+    R->>F: Audio, or text +<br/>response.create
+    F->>M: tools/call<br/>search_documents<br/>Bearer B
+
+    rect rgb(255, 244, 224)
+    Note over M,S: Runs as the signed-in user
+    M->>M: Validate B again<br/>(every request)
+    M->>E: On-behalf-of:<br/>B + managed identity
+    E-->>M: Token C<br/>(Storage, same user)
+    M->>S: List and read blobs<br/>Bearer C
+    S-->>M: Data if RBAC allows,<br/>403 if not
+    end
+
+    M-->>F: Excerpts, number of<br/>restricted sources
+    F-->>R: mcp_call completed
+    R->>F: response.create<br/>(model sees results)
+    F-->>R: Audio and transcript
+    R-->>B: Audio and UI events<br/>(never tokens)

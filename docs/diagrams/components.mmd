@@ -1,0 +1,76 @@
+---
+config:
+  theme: base
+  fontFamily: "Arial, Helvetica, sans-serif"
+  htmlLabels: false
+  themeCSS: |
+    .edgeLabel text, .edgeLabel tspan { paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round; }
+  flowchart:
+    useMaxWidth: false
+    htmlLabels: false
+    curve: basis
+    nodeSpacing: 60
+    rankSpacing: 62
+    wrappingWidth: 380
+  themeVariables:
+    fontSize: 16px
+    lineColor: "#444444"
+    textColor: "#1b1b1b"
+    edgeLabelBackground: "#ffffff"
+---
+flowchart TB
+    user(["`**User**
+Amber or Billie, one per panel`"])
+
+    browser["`**Browser**
+web page and MSAL.js
+chat, microphone, speaker`"]
+
+    relay["`**Relay**
+Azure App Service
+stateless, holds no secrets`"]
+
+    agent["`**Voice agent**
+Microsoft Foundry, gpt-realtime
+instructions only, no tools of its own`"]
+
+    mcp["`**MCP server**
+Azure Container Apps, inside a VNet
+checks token B, exchanges it for C
+managed identity, no secret, no storage role`"]
+
+    store[("`**Azure Blob Storage**
+finance-docs, hr-docs, public-docs
+private endpoint only
+Azure RBAC decides per user`")]
+
+    entra["`**Microsoft Entra ID**
+client app and server app
+issues A (Foundry), B (document API)
+and C (Azure Storage, via OBO)`"]
+
+    user --> browser
+    browser -->|"1 sign in, code + PKCE:
+tokens A and B"| entra
+    browser -->|"2 WebSocket with A and B,
+then audio and text"| relay
+    relay -->|"3 voice session with A,
+MCP tool attached with B"| agent
+    agent -->|"4 MCP call with B"| mcp
+    entra <-->|"5 on-behalf-of:
+B in, C out"| mcp
+    mcp -->|"6 list and read with C,
+same user"| store
+    relay -.->|"access panel:
+whoami, list with B"| mcp
+
+    classDef client fill:#eef4ff,stroke:#4f6bed,color:#1b1b1b
+    classDef identity fill:#fff4e0,stroke:#d98200,color:#1b1b1b
+    classDef service fill:#e9f6fb,stroke:#0f6cbd,color:#1b1b1b
+    classDef ai fill:#f3eeff,stroke:#7a4fd6,color:#1b1b1b
+    classDef data fill:#e8f6ec,stroke:#2e8b57,color:#1b1b1b
+    class user,browser client
+    class entra identity
+    class relay,mcp service
+    class agent ai
+    class store data
